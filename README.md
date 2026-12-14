@@ -56,7 +56,7 @@
 ```
 ┌──────────────────────────────────────────┐
 │         Android App (Kotlin)              │
-│  Jetpack Compose + Material 3 Dark Theme  │
+│  Jetpack Compose + Material 3 Light Theme   │
 ├──────────────────────────────────────────┤
 │              JNI Bridge                   │
 │         picsivo-bridge (Rust)             │
@@ -120,9 +120,8 @@ picsivo/
 │   └── src/lib.rs
 ├── slimdeer/                    # slimdeer 引擎（git submodule）
 ├── docs/                        # 文档
-│   ├── PLAN.md                  # 产品方案
-│   ├── DEV_PLAN.md              # 开发执行计划
-│   └── prototype.html           # 交互原型
+│   ├── PLAN.md                  # 产品方案（架构+设计）
+│   └── prototype.html           # 交互原型（浏览器打开）
 └── README.md
 ```
 
@@ -178,10 +177,11 @@ cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 build --release
 cd android-app
 
 # Debug 版
-gradlew.bat assembleDebug
+./gradlew assembleDebug        # macOS/Linux
+gradlew.bat assembleDebug      # Windows
 
 # Release 版（需配置签名）
-gradlew.bat assembleRelease
+./gradlew assembleRelease
 ```
 
 APK 输出路径：`android-app/app/build/outputs/apk/debug/app-debug.apk`
