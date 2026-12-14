@@ -2,6 +2,7 @@
 *.apk
 *.aab
 *.jar
+!android-app/gradle/wrapper/gradle-wrapper.jar
 *.class
 build/
 .gradle/
@@ -27,5 +28,5 @@ docs/test_screenshots_v*/
 docs/detail4*/
 *.log
 
-# Slimdeer (git submodule - tracked separately)
-slimdeer/
+# Slimdeer engine source (tracked as submodule)
+# slimdeer/

@@ -140,6 +140,17 @@ picsivo/
 | JDK | 17+ |
 | cargo-ndk | 最新 |
 
+### 克隆与初始化
+
+```bash
+# 克隆仓库（包含子模块）
+git clone --recurse-submodules https://github.com/wlsjr/picsivo.git
+cd picsivo
+
+# 如果已经克隆但未初始化子模块
+git submodule update --init --recursive
+```
+
 ### 安装依赖
 
 ```bash
