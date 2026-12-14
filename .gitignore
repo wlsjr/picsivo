@@ -1,0 +1,31 @@
+# Build outputs
+*.apk
+*.aab
+*.jar
+*.class
+build/
+.gradle/
+local.properties
+target/
+*.so
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test screenshots
+test_*.png
+docs/test_screenshots/
+docs/test_screenshots_v*/
+
+# Debug/analysis files
+docs/detail4*/
+*.log
+
+# Slimdeer (git submodule - tracked separately)
+slimdeer/
