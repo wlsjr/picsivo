@@ -1,0 +1,3 @@
+[submodule "slimdeer"]
+	path = slimdeer
+	url = https://github.com/heydeer/slimdeer.git
