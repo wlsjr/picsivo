@@ -1,0 +1,2585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>图小巧 PicSivo - Prototype</title>
+<style>
+/* ===== CSS Variables ===== */
+:root {
+  --bg: #F8F9FB;
+  --card: #FFFFFF;
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --card-shadow-hover: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  --primary: #0EA5E9;
+  --primary-light: #E0F2FE;
+  --primary-dark: #0284C7;
+  --success: #10B981;
+  --success-light: #D1FAE5;
+  --text-primary: #1E293B;
+  --text-secondary: #64748B;
+  --text-tertiary: #94A3B8;
+  --border: #E2E8F0;
+  --border-light: #F1F5F9;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --transition: 200ms ease;
+  --transition-slow: 300ms ease;
+  --font-mono: "SF Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+}
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: #EEF1F5;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  -webkit-font-smoothing: antialiased;
+  color: var(--text-primary);
+  line-height: 1.5;
+  padding: 0;
+}
+
+/* ===== Phone Frame ===== */
+.phone-frame {
+  width: 375px;
+  height: 100vh;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== Status Bar ===== */
+.status-bar {
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg);
+  z-index: 10;
+}
+.status-bar .time { font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+.status-icons { display: flex; gap: 6px; align-items: center; }
+.status-icons svg { width: 14px; height: 14px; fill: var(--text-primary); }
+
+/* ===== App Header ===== */
+.app-header {
+  display: flex;
+  align-items: center;
+  padding: 4px 16px 2px;
+  flex-shrink: 0;
+}
+.app-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.app-header-icon {
+  width: 28px;
+  height: 28px;
+  background: var(--primary-light);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.app-header-icon svg { width: 16px; height: 16px; fill: var(--primary); }
+.app-header-title { display: flex; flex-direction: column; }
+.app-header-title .name { font-size: 13px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+.app-header-title .sub { font-size: 10px; color: var(--text-tertiary); font-weight: 400; letter-spacing: 0.3px; }
+
+/* ===== Top App Bar (for sub-pages) ===== */
+.top-app-bar {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  flex-shrink: 0;
+  gap: 8px;
+  background: var(--bg);
+}
+.top-app-bar-back {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 18px;
+  color: var(--text-primary);
+  transition: var(--transition);
+}
+.top-app-bar-back:hover { background: var(--border-light); }
+.top-app-bar-title {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: center;
+  margin-right: 36px; /* balance the back button */
+}
+.top-app-bar-actions {
+  display: flex;
+  gap: 4px;
+  position: absolute;
+  right: 12px;
+}
+.top-app-bar-action {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 16px;
+  transition: var(--transition);
+}
+.top-app-bar-action:hover { background: var(--border-light); }
+
+/* ===== Bottom Navigation Bar ===== */
+.bottom-nav {
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  background: var(--card);
+  border-top: 1px solid var(--border-light);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  z-index: 50;
+}
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+  transition: var(--transition);
+  position: relative;
+  min-height: 48px;
+}
+.bottom-nav-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: var(--transition);
+}
+.bottom-nav-item.active .bottom-nav-icon {
+  background: var(--primary-light);
+}
+.bottom-nav-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  transition: var(--transition);
+}
+.bottom-nav-item.active .bottom-nav-label {
+  color: var(--primary);
+  font-weight: 600;
+}
+.bottom-nav-item:not(.active):hover .bottom-nav-icon {
+  background: var(--border-light);
+}
+
+/* ===== Center Branding ===== */
+.branding {
+  text-align: center;
+  padding: 8px 0 6px;
+  flex-shrink: 0;
+}
+.branding-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+  margin-bottom: 2px;
+}
+.branding-title span { color: var(--primary); }
+.branding-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+/* ===== Main Content Area ===== */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ===== Tab Pages (bottom nav content) ===== */
+.tab-page {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 14px 8px;
+  gap: 6px;
+}
+.tab-page.active {
+  display: flex;
+}
+
+/* ===== Screens ===== */
+.screen {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+.screen.active {
+  display: flex;
+}
+
+/* ===== Cards ===== */
+.card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  padding: 16px;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+/* ===== Upload Card ===== */
+.upload-card { text-align: center; flex-shrink: 0; }
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 12px 14px;
+  transition: var(--transition);
+  cursor: pointer;
+}
+.upload-zone:hover { border-color: var(--primary); background: var(--primary-light); }
+.upload-zone.dragover { border-color: var(--primary); background: var(--primary-light); }
+.upload-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.upload-icon svg { width: 22px; height: 22px; fill: var(--primary); }
+.upload-text-main { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+.upload-text-hint { font-size: 12px; color: var(--text-tertiary); margin-bottom: 12px; }
+.upload-buttons { display: flex; gap: 8px; }
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: var(--transition);
+  min-height: 40px;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary {
+  background: var(--primary);
+  color: #FFFFFF;
+  flex: 1;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-primary:disabled {
+  background: var(--border);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-outline {
+  background: transparent;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+  flex: 1;
+}
+.btn-outline:hover { background: var(--primary-light); }
+.btn-full { width: 100%; }
+.btn-sm { padding: 8px 14px; font-size: 13px; min-height: 36px; }
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  padding: 8px 12px;
+}
+.btn-ghost:hover { color: var(--primary); background: var(--primary-light); }
+.btn-danger-ghost {
+  background: transparent;
+  color: #EF4444;
+  border: none;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  font-family: inherit;
+}
+.btn-danger-ghost:hover { background: #FEF2F2; }
+
+/* ===== Selected Files Display (horizontal scroll) ===== */
+.selected-files {
+  display: none;
+  text-align: left;
+}
+.selected-files.show { display: block; }
+.selected-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.selected-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.thumbnail-row {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 4px 0;
+  scrollbar-width: none;
+}
+.thumbnail-row::-webkit-scrollbar { display: none; }
+.thumbnail-item {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  position: relative;
+}
+.thumbnail-item .file-thumb-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+.thumbnail-item .thumb-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  font-size: 8px;
+  color: #fff;
+  background: rgba(0,0,0,0.45);
+  text-align: center;
+  padding: 1px 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== Privacy / Offline Indicator ===== */
+.privacy-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+/* ===== Operation Card ===== */
+.operation-card {
+  padding: 0;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== Tabs ===== */
+.tab-row {
+  display: flex;
+  border-bottom: 1px solid var(--border-light);
+  flex-shrink: 0;
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.tab-btn.active {
+  color: var(--primary);
+  font-weight: 600;
+}
+.tab-btn.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 20%;
+  right: 20%;
+  height: 2px;
+  background: var(--primary);
+  border-radius: 1px;
+}
+.tab-btn:hover:not(.active) { color: var(--text-secondary); }
+
+/* ===== Tab Content ===== */
+.tab-content {
+  padding: 12px 16px 14px;
+  display: none;
+  animation: fadeIn 200ms ease;
+  flex: 1;
+  overflow: hidden;
+}
+.tab-content.active { display: flex; flex-direction: column; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Compression Mode ===== */
+.mode-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: var(--transition);
+  font-family: inherit;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.mode-hint { font-size: 11px; color: var(--text-tertiary); }
+
+/* ===== Advanced Settings ===== */
+.advanced-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px 0;
+  margin-bottom: 4px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  transition: var(--transition);
+}
+.advanced-toggle:hover { color: var(--primary); }
+.advanced-toggle .arrow {
+  transition: var(--transition-slow);
+  display: inline-block;
+  font-size: 10px;
+}
+.advanced-toggle.open .arrow { transform: rotate(180deg); }
+
+.advanced-panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 300ms ease, opacity 200ms ease;
+  opacity: 0;
+}
+.advanced-panel.open {
+  max-height: 300px;
+  opacity: 1;
+}
+
+.format-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.format-chip {
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--border-light);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.format-chip.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.slider-group { margin-bottom: 8px; }
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.slider-label .value { font-family: var(--font-mono); color: var(--primary); font-weight: 600; }
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(14,165,233,0.3);
+  transition: var(--transition);
+}
+.slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 8px rgba(14,165,233,0.4);
+}
+
+/* ===== Format Conversion ===== */
+.format-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-bottom: 8px;
+  text-align: center;
+}
+.format-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.format-card {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  cursor: pointer;
+  text-align: center;
+  transition: var(--transition);
+}
+.format-card:hover { border-color: var(--text-tertiary); }
+.format-card.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.format-card .fmt-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 1px;
+}
+.format-card.selected .fmt-name { color: var(--primary); }
+.format-card .fmt-ext {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-tertiary);
+}
+
+/* ===== Progress Screen ===== */
+.progress-screen {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.progress-preview {
+  width: 100%;
+  height: 120px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--primary-light) 0%, #F0F9FF 100%);
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.progress-percent {
+  font-size: 40px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--primary);
+  line-height: 1;
+}
+.progress-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.progress-bar-wrap {
+  width: 100%;
+  height: 6px;
+  background: var(--border-light);
+  border-radius: 3px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.progress-bar {
+  height: 100%;
+  background: var(--success);
+  border-radius: 3px;
+  width: 0%;
+  transition: width 100ms linear;
+}
+.progress-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+.stat-item {
+  background: var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  text-align: center;
+}
+.stat-value {
+  font-size: 16px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+.stat-value.green { color: var(--success); }
+.stat-label {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+.progress-file-list {
+  text-align: left;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.progress-file-list::-webkit-scrollbar { display: none; }
+.progress-file-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 12px;
+}
+.progress-file-item:last-child { border-bottom: none; }
+.check-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--success-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.check-icon svg { width: 10px; height: 10px; fill: var(--success); }
+.progress-file-name { flex: 1; color: var(--text-primary); font-weight: 500; }
+.progress-file-ratio { font-family: var(--font-mono); color: var(--success); font-weight: 600; font-size: 11px; }
+
+/* ===== Result Screen ===== */
+#resultScreen {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+#resultScreen::-webkit-scrollbar { display: none; }
+
+.result-header { text-align: center; margin-bottom: 12px; }
+.result-big-number {
+  font-size: 44px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--success);
+  line-height: 1;
+  margin-bottom: 2px;
+}
+.result-label { font-size: 13px; color: var(--text-secondary); }
+.result-comparison {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 10px;
+  background: var(--border-light);
+  border-radius: var(--radius-md);
+}
+.result-size {
+  text-align: center;
+}
+.result-size .val {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+.result-size .lbl {
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+.result-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--success-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.result-arrow svg { width: 14px; height: 14px; fill: var(--success); }
+
+.quality-bar-wrap { margin-bottom: 12px; }
+.quality-bar-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.quality-bar-header .label { font-size: 12px; color: var(--text-secondary); }
+.quality-bar-header .value { font-size: 12px; font-weight: 700; color: var(--primary); font-family: var(--font-mono); }
+.quality-bar {
+  height: 6px;
+  background: var(--border-light);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.quality-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 3px;
+  transition: width 600ms ease;
+}
+
+.result-list { margin-bottom: 12px; }
+.result-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.result-item:hover { background: var(--border-light); margin: 0 -8px; padding: 8px 8px; border-radius: var(--radius-sm); }
+.result-item:last-child { border-bottom: none; }
+.result-item-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.result-item-thumb .file-thumb-placeholder { font-size: 13px; }
+.result-item-info { flex: 1; min-width: 0; }
+.result-item-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.result-item-detail {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}
+.result-item-ratio {
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--success);
+}
+
+.result-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ===== Image Detail Screen ===== */
+#detailScreen {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+#detailScreen::-webkit-scrollbar { display: none; }
+
+.compare-slider-wrap {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: var(--border-light);
+  touch-action: none;
+  user-select: none;
+}
+.compare-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+}
+.compare-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.compare-before {
+  background: linear-gradient(135deg, #FECACA 0%, #FEE2E2 100%);
+  color: #DC2626;
+  clip-path: inset(0 50% 0 0);
+}
+.compare-after {
+  background: linear-gradient(135deg, var(--success-light) 0%, #ECFDF5 100%);
+  color: var(--success);
+  clip-path: inset(0 0 0 50%);
+}
+.compare-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  background: #FFFFFF;
+  box-shadow: 0 0 8px rgba(0,0,0,0.15);
+  cursor: ew-resize;
+  z-index: 2;
+  transform: translateX(-50%);
+}
+.compare-handle-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.compare-label {
+  position: absolute;
+  bottom: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(4px);
+  z-index: 3;
+}
+.compare-label.left { left: 8px; color: #DC2626; }
+.compare-label.right { right: 8px; color: var(--success); }
+.zoom-indicator {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  z-index: 3;
+  font-family: var(--font-mono);
+  display: none;
+}
+
+.mode-switch {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.mode-btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+  text-align: center;
+}
+.mode-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.detail-data {
+  background: var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-row .label { color: var(--text-secondary); }
+.detail-row .value { color: var(--text-primary); font-weight: 600; font-family: var(--font-mono); }
+
+/* ===== Settings Page ===== */
+.settings-page-content {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 0 14px 8px;
+}
+.settings-page-content::-webkit-scrollbar { display: none; }
+
+.settings-group {
+  margin-bottom: 16px;
+}
+.settings-group-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+.settings-card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light);
+  min-height: 56px;
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-row-left {
+  flex: 1;
+  min-width: 0;
+}
+.settings-row-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+.settings-row-desc {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+/* Toggle switch */
+.toggle {
+  width: 44px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--border);
+  position: relative;
+  cursor: pointer;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.toggle.on { background: var(--primary); }
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  transition: var(--transition);
+}
+.toggle.on::after { left: 22px; }
+
+/* Radio group in settings */
+.settings-radio-group {
+  padding: 12px 16px;
+}
+.settings-radio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-primary);
+  transition: var(--transition);
+}
+.settings-radio + .settings-radio {
+  border-top: 1px solid var(--border-light);
+}
+.radio-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+.settings-radio.active .radio-circle {
+  border-color: var(--primary);
+}
+.radio-circle-inner {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  transform: scale(0);
+  transition: var(--transition);
+}
+.settings-radio.active .radio-circle-inner {
+  transform: scale(1);
+}
+
+/* Settings about info rows */
+.settings-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 14px;
+}
+.settings-info-row:last-child { border-bottom: none; }
+.settings-info-label { color: var(--text-secondary); }
+.settings-info-value { color: var(--text-primary); font-weight: 500; font-family: var(--font-mono); }
+
+.settings-privacy-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* ===== History Page ===== */
+.history-page-content {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 0 14px 8px;
+}
+.history-page-content::-webkit-scrollbar { display: none; }
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 2px;
+  flex-shrink: 0;
+}
+.history-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.history-clear-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+.history-clear-btn:hover { background: #FEF2F2; }
+
+/* Multi-select action bar */
+.history-action-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 2px;
+  flex-shrink: 0;
+  animation: fadeIn 200ms ease;
+}
+.history-action-bar.show { display: flex; }
+.history-action-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.history-action-bar-count {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.history-action-bar-right {
+  display: flex;
+  gap: 4px;
+}
+.history-action-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+.history-action-btn:hover { box-shadow: var(--card-shadow-hover); }
+.history-cancel-btn {
+  padding: 6px 14px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--primary);
+  font-weight: 600;
+  font-family: inherit;
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+.history-cancel-btn:hover { background: var(--primary-light); }
+
+/* History date section */
+.history-date-section {
+  margin-bottom: 12px;
+}
+.history-date-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  padding: 0 2px;
+}
+
+.history-item {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+  min-height: 72px;
+}
+.history-item:active { transform: scale(0.99); }
+.history-item.selected {
+  background: var(--primary-light);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.history-checkbox {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: var(--transition);
+  background: var(--card);
+}
+.history-item.select-mode .history-checkbox { display: flex; }
+.history-item.selected .history-checkbox {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.history-checkbox-icon {
+  display: none;
+  font-size: 12px;
+  color: #fff;
+}
+.history-item.selected .history-checkbox-icon { display: block; }
+
+.history-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.history-thumb .file-thumb-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.history-info {
+  flex: 1;
+  min-width: 0;
+}
+.history-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.history-detail {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  margin-top: 2px;
+}
+.history-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.history-meta-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--border-light);
+  color: var(--text-secondary);
+}
+.history-meta-score {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.history-meta-time {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-left: auto;
+}
+
+/* Swipe delete */
+.history-item-delete {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 72px;
+  background: #EF4444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateX(100%);
+  transition: transform 200ms ease;
+  z-index: 1;
+}
+.history-item.swiped .history-item-delete { transform: translateX(0); }
+.history-item-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  transition: transform 200ms ease;
+  position: relative;
+  z-index: 2;
+  background: var(--card);
+  padding: 12px;
+  border-radius: var(--radius-lg);
+}
+.history-item.selected .history-item-inner {
+  background: var(--primary-light);
+}
+.history-item.swiped .history-item-inner { transform: translateX(-72px); }
+
+/* Empty state */
+.history-empty {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 0;
+  text-align: center;
+}
+.history-empty.show { display: flex; }
+.history-empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+.history-empty-title { font-size: 16px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+.history-empty-sub { font-size: 13px; color: var(--text-tertiary); }
+
+/* ===== Confirm Dialog ===== */
+.dialog-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.dialog-overlay.show { display: flex; }
+.dialog-box {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  padding: 24px;
+  width: 100%;
+  max-width: 300px;
+  text-align: center;
+  animation: fadeIn 200ms ease;
+}
+.dialog-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.dialog-message {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+.dialog-actions {
+  display: flex;
+  gap: 8px;
+}
+.dialog-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: var(--transition);
+  min-height: 44px;
+}
+.dialog-btn-cancel {
+  background: var(--border-light);
+  color: var(--text-secondary);
+}
+.dialog-btn-cancel:hover { background: var(--border); }
+.dialog-btn-danger {
+  background: #EF4444;
+  color: #fff;
+}
+.dialog-btn-danger:hover { background: #DC2626; }
+
+/* ===== Toast ===== */
+.toast {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text-primary);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 300;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 300ms ease;
+  white-space: nowrap;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===== Utility ===== */
+.hidden { display: none !important; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mb-12 { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.24 4.24 0 00-6 0zm-4-4l2 2a7.07 7.07 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.34C7 21.4 7.6 22 8.33 22h7.34c.73 0 1.33-.6 1.33-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </div>
+  </div>
+
+  <!-- App Header (only on home) -->
+  <div class="app-header" id="appHeader">
+    <div class="app-header-left">
+      <div class="app-header-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+      </div>
+      <div class="app-header-title">
+        <span class="name">图小巧</span>
+        <span class="sub">PicSivo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- ===== HOME TAB PAGE ===== -->
+    <div class="tab-page active" id="homeTabPage">
+      <!-- Center Branding -->
+      <div class="branding">
+        <div class="branding-title">图<span>小巧</span></div>
+        <div class="branding-subtitle">图片小一点，处理巧一点。</div>
+      </div>
+
+      <!-- Home Screen (upload + compress/convert) -->
+      <div class="screen active" id="homeScreen">
+        <!-- Upload Card -->
+        <div class="card upload-card">
+          <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon">
+              <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+            </div>
+            <div class="upload-text-main">拖拽图片或文件夹到此处</div>
+            <div class="upload-text-hint">支持 PNG、JPEG 格式，可多选</div>
+            <div class="upload-buttons">
+              <button class="btn btn-primary" id="selectImagesBtn">选择图片</button>
+              <button class="btn btn-outline" id="selectFolderBtn">选择文件夹</button>
+            </div>
+          </div>
+          <div class="selected-files" id="selectedFiles">
+            <div class="selected-header">
+              <span class="selected-count" id="selectedCount">已选择 3 张图片</span>
+              <button class="btn-danger-ghost" id="clearBtn">清除</button>
+            </div>
+            <div class="thumbnail-row" id="thumbnailRow"></div>
+          </div>
+        </div>
+
+        <!-- Privacy / Offline Indicator -->
+        <div class="privacy-banner">
+          <span style="font-size:12px;">🛡️</span>
+          <span>所有图片在本地处理，不上传任何数据</span>
+        </div>
+
+        <!-- Operation Card -->
+        <div class="card operation-card">
+          <div class="tab-row">
+            <button class="tab-btn active" data-tab="compress">↓ 压缩</button>
+            <button class="tab-btn" data-tab="convert">↔ 格式转换</button>
+          </div>
+
+          <!-- Tab 1: Compress -->
+          <div class="tab-content active" id="tab-compress">
+            <div class="mode-row">
+              <span class="chip">自动最优</span>
+              <span class="mode-hint">PNG→PNG, JPEG→JPEG</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-tertiary);line-height:1.4;margin-bottom:8px;">
+              自动为每张图选择最佳参数，在保证视觉质量的前提下获得最小文件体积。
+            </p>
+            <button class="btn btn-primary btn-full" id="compressBtn" disabled>开始压缩</button>
+          </div>
+
+          <!-- Tab 2: Convert -->
+          <div class="tab-content" id="tab-convert">
+            <div class="format-hint">请先选择目标格式</div>
+            <div class="format-grid">
+              <div class="format-card" data-format="png">
+                <div class="fmt-name">PNG</div>
+                <div class="fmt-ext">.png</div>
+              </div>
+              <div class="format-card" data-format="webp">
+                <div class="fmt-name">WebP</div>
+                <div class="fmt-ext">.webp</div>
+              </div>
+              <div class="format-card" data-format="jpeg">
+                <div class="fmt-name">JPEG</div>
+                <div class="fmt-ext">.jpg</div>
+              </div>
+              <div class="format-card" data-format="avif">
+                <div class="fmt-name">AVIF</div>
+                <div class="fmt-ext">.avif</div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" id="convertBtn" disabled>转换</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Screen -->
+      <div class="screen" id="progressScreen">
+        <div class="card progress-screen">
+          <div class="progress-preview">
+            <div class="progress-percent" id="progressPercent">0%</div>
+            <div class="progress-label">正在压缩中...</div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <div class="progress-stats">
+            <div class="stat-item">
+              <div class="stat-value green" id="savedMB">0 MB</div>
+              <div class="stat-label">已节省</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="timeRemaining">0s</div>
+              <div class="stat-label">剩余时间</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="compressionRatio">0%</div>
+              <div class="stat-label">压缩率</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="qualityScore">72</div>
+              <div class="stat-label">质量分数</div>
+            </div>
+          </div>
+          <div class="progress-file-list" id="progressFileList"></div>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div class="screen" id="resultScreen">
+        <div class="card" style="flex-shrink:0;">
+          <div class="result-header">
+            <div class="result-big-number" id="resultBigNumber">-68%</div>
+            <div class="result-label">总体积缩减</div>
+          </div>
+          <div class="result-comparison">
+            <div class="result-size">
+              <div class="val" id="resultBefore">12.4 MB</div>
+              <div class="lbl">压缩前</div>
+            </div>
+            <div class="result-arrow">
+              <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+            </div>
+            <div class="result-size">
+              <div class="val" id="resultAfter" style="color:var(--success)">4.0 MB</div>
+              <div class="lbl">压缩后</div>
+            </div>
+          </div>
+          <div class="quality-bar-wrap">
+            <div class="quality-bar-header">
+              <span class="label">画质评分</span>
+              <span class="value" id="qualityBarValue">92 / 100</span>
+            </div>
+            <div class="quality-bar">
+              <div class="quality-bar-fill" id="qualityBarFill" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button class="btn btn-primary" style="flex:1" id="saveAllBtn">💾 全部保存</button>
+            <button class="btn btn-outline" style="flex:1" id="shareAllBtn">📤 分享</button>
+          </div>
+        </div>
+        <div class="card" style="flex:1;overflow-y:auto;scrollbar-width:none;margin-top:6px;">
+          <div class="result-list" id="resultList"></div>
+        </div>
+        <button class="btn btn-ghost btn-full" id="backToHomeBtn" style="flex-shrink:0;margin-top:4px;">← 返回首页</button>
+      </div>
+
+      <!-- Detail Screen -->
+      <div class="screen" id="detailScreen">
+        <div class="card" style="flex:1;overflow-y:auto;scrollbar-width:none;">
+          <!-- Top bar with actions -->
+          <div style="display:flex;align-items:center;margin-bottom:8px;">
+            <button class="detail-back" id="detailBackBtn" style="margin-bottom:0;">← 返回</button>
+            <div style="flex:1"></div>
+            <button class="top-app-bar-action" id="detailSaveBtn" title="另存为" style="width:32px;height:32px;font-size:15px;">💾</button>
+            <button class="top-app-bar-action" id="detailShareBtn" title="分享" style="width:32px;height:32px;font-size:15px;">↗️</button>
+          </div>
+          <div class="compare-slider-wrap" id="compareWrap">
+            <div class="compare-container" id="compareContainer">
+              <div class="compare-layer compare-before" id="compareBefore">原图 · 4.2 MB</div>
+              <div class="compare-layer compare-after" id="compareAfter">压缩后 · 1.3 MB</div>
+            </div>
+            <div class="compare-handle" id="compareHandle">
+              <div class="compare-handle-dot">⟷</div>
+            </div>
+            <div class="compare-label left">原图</div>
+            <div class="compare-label right">压缩后</div>
+            <div class="zoom-indicator" id="zoomIndicator">1.0x</div>
+          </div>
+          <div style="text-align:center;font-size:11px;color:var(--text-tertiary);margin-bottom:10px;">双指缩放 · 双击切换 1x/2x</div>
+          <div class="mode-switch">
+            <button class="mode-btn active" data-mode="slider">滑块对比</button>
+            <button class="mode-btn" data-mode="side">并排</button>
+            <button class="mode-btn" data-mode="toggle">交替</button>
+          </div>
+          <div class="detail-data">
+            <div class="detail-row">
+              <span class="label">文件名</span>
+              <span class="value" id="detailName">sunset_photo.png</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">原始大小</span>
+              <span class="value" id="detailOrigSize">4.2 MB</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">压缩后</span>
+              <span class="value" id="detailCompSize">1.3 MB</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">压缩率</span>
+              <span class="value" style="color:var(--success)" id="detailRatio">-69%</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">SSIMULACRA2</span>
+              <span class="value" id="detailSSIM">87.3</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">分辨率</span>
+              <span class="value" id="detailRes">3840 × 2160</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== HISTORY TAB PAGE ===== -->
+    <div class="tab-page" id="historyTabPage">
+      <div class="history-header" id="historyBrowseHeader">
+        <span class="history-title">历史记录</span>
+        <button class="history-clear-btn" id="historyClearAllBtn" title="清空全部">🗑️</button>
+      </div>
+      <div class="history-action-bar" id="historyActionBar">
+        <div class="history-action-bar-left">
+          <span class="history-action-bar-count" id="historySelectCount">已选择 0 项</span>
+          <button class="history-cancel-btn" id="historyCancelSelectBtn">取消</button>
+        </div>
+        <div class="history-action-bar-right">
+          <button class="history-action-btn" id="historyDeleteBtn" title="删除">🗑️</button>
+          <button class="history-action-btn" id="historySaveBtn" title="保存">💾</button>
+        </div>
+      </div>
+      <div class="history-page-content" id="historyList">
+        <!-- populated by JS -->
+      </div>
+      <div class="history-empty" id="historyEmpty">
+        <div class="history-empty-icon">📋</div>
+        <div class="history-empty-title">还没有压缩记录</div>
+        <div class="history-empty-sub">去主页压缩一张图片吧</div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS TAB PAGE ===== -->
+    <div class="tab-page" id="settingsTabPage">
+      <!-- Settings Top App Bar -->
+      <div class="top-app-bar" style="padding:8px 16px 4px;">
+        <div style="flex:1;text-align:center;font-size:17px;font-weight:700;color:var(--text-primary);">设置</div>
+      </div>
+      <div class="settings-page-content">
+        <!-- Notification Settings -->
+        <div class="settings-group">
+          <div class="settings-group-title">通知设置</div>
+          <div class="settings-card">
+            <div class="settings-row">
+              <div class="settings-row-left">
+                <div class="settings-row-label">压缩完成通知</div>
+                <div class="settings-row-desc">批量压缩完成后发送通知</div>
+              </div>
+              <div class="toggle on" data-setting="notifyComplete"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- File Management -->
+        <div class="settings-group">
+          <div class="settings-group-title">文件管理</div>
+          <div class="settings-card">
+            <div class="settings-row">
+              <div class="settings-row-left">
+                <div class="settings-row-label">自动删除原图</div>
+                <div class="settings-row-desc">压缩成功后自动删除原图</div>
+              </div>
+              <div class="toggle" data-setting="autoDelete"></div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-left">
+                <div class="settings-row-label">保留历史记录</div>
+                <div class="settings-row-desc">记录每次压缩的详细信息</div>
+              </div>
+              <div class="toggle on" data-setting="keepHistory"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- File Naming -->
+        <div class="settings-group">
+          <div class="settings-group-title">文件命名</div>
+          <div class="settings-card">
+            <div class="settings-radio-group">
+              <div class="settings-radio active" data-naming="append">
+                <div class="radio-circle"><div class="radio-circle-inner"></div></div>
+                <span>追加 _compressed</span>
+              </div>
+              <div class="settings-radio" data-naming="overwrite">
+                <div class="radio-circle"><div class="radio-circle-inner"></div></div>
+                <span>覆盖原文件</span>
+              </div>
+              <div class="settings-radio" data-naming="timestamp">
+                <div class="radio-circle"><div class="radio-circle-inner"></div></div>
+                <span>时间戳</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- About -->
+        <div class="settings-group">
+          <div class="settings-group-title">关于</div>
+          <div class="settings-card">
+            <div class="settings-info-row">
+              <span class="settings-info-label">版本</span>
+              <span class="settings-info-value">1.0.0</span>
+            </div>
+            <div class="settings-info-row">
+              <span class="settings-info-label">来源于开源引擎</span>
+              <span class="settings-info-value" style="color:var(--primary);cursor:pointer;font-family:inherit;">MIT / ...</span>
+            </div>
+            <div class="settings-privacy-note">
+              <span>🛡️</span>
+              <span>所有图片在本地处理</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <div class="bottom-nav" id="bottomNav">
+    <button class="bottom-nav-item active" data-page="home">
+      <div class="bottom-nav-icon">🏠</div>
+      <span class="bottom-nav-label">主页</span>
+    </button>
+    <button class="bottom-nav-item" data-page="history">
+      <div class="bottom-nav-icon">📋</div>
+      <span class="bottom-nav-label">历史</span>
+    </button>
+    <button class="bottom-nav-item" data-page="settings">
+      <div class="bottom-nav-icon">⚙️</div>
+      <span class="bottom-nav-label">设置</span>
+    </button>
+  </div>
+
+  <!-- Confirm Dialog -->
+  <div class="dialog-overlay" id="confirmDialog">
+    <div class="dialog-box">
+      <div class="dialog-title" id="dialogTitle">确认删除</div>
+      <div class="dialog-message" id="dialogMessage">确定要删除选中的记录吗？此操作不可撤销。</div>
+      <div class="dialog-actions">
+        <button class="dialog-btn dialog-btn-cancel" id="dialogCancelBtn">取消</button>
+        <button class="dialog-btn dialog-btn-danger" id="dialogConfirmBtn">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ===== State =====
+const state = {
+  filesSelected: false,
+  selectedFormat: null,
+  activeTab: 'compress',
+  currentBottomPage: 'home',
+  files: [
+    { name: 'sunset_photo.png', size: '4.2 MB', sizeNum: 4.2, color: '#F97316', ratio: '-69%', compSize: '1.3 MB', ssim: '87.3', res: '3840 × 2160' },
+    { name: 'landscape_v2.jpg', size: '5.8 MB', sizeNum: 5.8, color: '#3B82F6', ratio: '-72%', compSize: '1.6 MB', ssim: '91.2', res: '5120 × 2880' },
+    { name: 'ui_mockup_final.png', size: '2.4 MB', sizeNum: 2.4, color: '#8B5CF6', ratio: '-58%', compSize: '1.0 MB', ssim: '89.7', res: '2560 × 1440' }
+  ],
+  totalBefore: 12.4,
+  totalAfter: 4.0,
+  history: [
+    { id: 1, name: '面条.jpg', origSize: '4.0MB', compSize: '457KB', ratio: '-88.8%', format: 'JPEG', score: 92, time: '09:21', dateGroup: '今天', color: '#F97316' },
+    { id: 2, name: 'logo.png', origSize: '2.3MB', compSize: '690KB', ratio: '-70%', format: 'PNG→WebP', score: 88, time: '09:15', dateGroup: '今天', color: '#3B82F6' },
+    { id: 3, name: 'banner.png', origSize: '5.1MB', compSize: '1.5MB', ratio: '-71%', format: 'PNG', score: 90, time: '昨天 14:32', dateGroup: '昨天', color: '#8B5CF6' },
+    { id: 4, name: 'product_shot.jpg', origSize: '3.8MB', compSize: '520KB', ratio: '-86%', format: 'JPEG', score: 94, time: '昨天 10:05', dateGroup: '昨天', color: '#10B981' },
+    { id: 5, name: 'icon_set.png', origSize: '1.2MB', compSize: '380KB', ratio: '-68%', format: 'PNG', score: 85, time: '12月11日', dateGroup: '更早', color: '#EF4444' },
+  ],
+  historyMultiSelect: false,
+  historySelectedIds: new Set(),
+};
+
+// ===== DOM Refs =====
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+// ===== Toast =====
+function showToast(msg, duration = 2000) {
+  const toast = $('#toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), duration);
+}
+
+// ===== Screen Management =====
+function showScreen(id) {
+  $$('.screen').forEach(s => s.classList.remove('active'));
+  const el = $(`#${id}`);
+  if (el) el.classList.add('active');
+}
+
+// ===== Bottom Navigation =====
+$$('.bottom-nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const page = item.dataset.page;
+    switchBottomPage(page);
+  });
+});
+
+function switchBottomPage(page) {
+  state.currentBottomPage = page;
+  $$('.bottom-nav-item').forEach(i => i.classList.remove('active'));
+  $(`.bottom-nav-item[data-page="${page}"]`).classList.add('active');
+  $$('.tab-page').forEach(p => p.classList.remove('active'));
+  $(`#${page}TabPage`).classList.add('active');
+
+  // Show/hide app header (only on home page when homeScreen is active)
+  const header = $('#appHeader');
+  if (page === 'home') {
+    header.style.display = '';
+  } else {
+    header.style.display = 'none';
+  }
+}
+
+// ===== Upload / File Selection =====
+function simulateFileSelection() {
+  state.filesSelected = true;
+  $('#uploadZone').style.display = 'none';
+  $('#selectedFiles').classList.add('show');
+  const row = $('#thumbnailRow');
+  row.innerHTML = '';
+  state.files.forEach(f => {
+    row.innerHTML += `
+      <div class="thumbnail-item">
+        <div class="file-thumb-placeholder" style="background:${f.color}">${f.name[0].toUpperCase()}</div>
+        <div class="thumb-name">${f.name.split('.')[0]}</div>
+      </div>
+    `;
+  });
+  $('#selectedCount').textContent = `已选择 ${state.files.length} 张图片`;
+  updateCTAButtons();
+}
+
+function clearFiles() {
+  state.filesSelected = false;
+  $('#uploadZone').style.display = '';
+  $('#selectedFiles').classList.remove('show');
+  updateCTAButtons();
+}
+
+function updateCTAButtons() {
+  $('#compressBtn').disabled = !state.filesSelected;
+  $('#convertBtn').disabled = !state.filesSelected || !state.selectedFormat;
+}
+
+// ===== Tab Switching (compress/convert) =====
+$$('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    state.activeTab = tab;
+    $$('.tab-content').forEach(c => c.classList.remove('active'));
+    $(`#tab-${tab}`).classList.add('active');
+  });
+});
+
+// ===== Format Cards (conversion tab) =====
+$$('.format-card').forEach(card => {
+  card.addEventListener('click', () => {
+    $$('.format-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.selectedFormat = card.dataset.format;
+    updateCTAButtons();
+  });
+});
+
+// ===== Compress Action =====
+$('#compressBtn').addEventListener('click', () => {
+  if (!state.filesSelected) return;
+  showScreen('progressScreen');
+  animateProgress();
+});
+
+$('#convertBtn').addEventListener('click', () => {
+  if (!state.filesSelected || !state.selectedFormat) return;
+  showScreen('progressScreen');
+  animateProgress();
+});
+
+function animateProgress() {
+  let progress = 0;
+  const bar = $('#progressBar');
+  const percent = $('#progressPercent');
+  const fileList = $('#progressFileList');
+  fileList.innerHTML = '';
+
+  state.files.forEach(f => {
+    fileList.innerHTML += `
+      <div class="progress-file-item" id="pf-${f.name}" style="opacity:0.4">
+        <div class="check-icon"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+        <span class="progress-file-name">${f.name}</span>
+        <span class="progress-file-ratio">${f.ratio}</span>
+      </div>
+    `;
+  });
+
+  const interval = setInterval(() => {
+    progress += Math.random() * 8 + 2;
+    if (progress >= 100) {
+      progress = 100;
+      clearInterval(interval);
+      state.files.forEach((f, i) => {
+        setTimeout(() => {
+          const el = $(`#pf-${f.name}`);
+          if (el) el.style.opacity = '1';
+        }, i * 200);
+      });
+      setTimeout(() => showResults(), 800);
+      return;
+    }
+
+    bar.style.width = progress + '%';
+    percent.textContent = Math.round(progress) + '%';
+
+    const savedMB = (state.totalBefore * progress / 100 * 0.68).toFixed(1);
+    $('#savedMB').textContent = savedMB + ' MB';
+    const remaining = Math.max(0, ((100 - progress) / 25)).toFixed(0);
+    $('#timeRemaining').textContent = remaining + 's';
+    $('#compressionRatio').textContent = Math.round(progress * 0.68) + '%';
+
+    const fileThresholds = [30, 60, 90];
+    state.files.forEach((f, i) => {
+      if (progress >= fileThresholds[i]) {
+        const el = $(`#pf-${f.name}`);
+        if (el) el.style.opacity = '1';
+      }
+    });
+  }, 120);
+}
+
+// ===== Results =====
+function showResults() {
+  showScreen('resultScreen');
+  const savings = Math.round((1 - state.totalAfter / state.totalBefore) * 100);
+  $('#resultBigNumber').textContent = '-' + savings + '%';
+  $('#resultBefore').textContent = state.totalBefore + ' MB';
+  $('#resultAfter').textContent = state.totalAfter + ' MB';
+
+  setTimeout(() => {
+    $('#qualityBarFill').style.width = '92%';
+  }, 100);
+
+  const list = $('#resultList');
+  list.innerHTML = '';
+  state.files.forEach(f => {
+    list.innerHTML += `
+      <div class="result-item" data-file="${f.name}">
+        <div class="result-item-thumb">
+          <div class="file-thumb-placeholder" style="background:${f.color}">${f.name[0].toUpperCase()}</div>
+        </div>
+        <div class="result-item-info">
+          <div class="result-item-name">${f.name}</div>
+          <div class="result-item-detail">${f.size} → ${f.compSize}</div>
+        </div>
+        <div class="result-item-ratio">${f.ratio}</div>
+      </div>
+    `;
+  });
+
+  $$('.result-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const fname = item.dataset.file;
+      const file = state.files.find(f => f.name === fname);
+      if (file) showDetail(file);
+    });
+  });
+}
+
+// ===== Detail Screen =====
+function showDetail(file) {
+  showScreen('detailScreen');
+  $('#detailName').textContent = file.name;
+  $('#detailOrigSize').textContent = file.size;
+  $('#detailCompSize').textContent = file.compSize;
+  $('#detailRatio').textContent = file.ratio;
+  $('#detailSSIM').textContent = file.ssim;
+  $('#detailRes').textContent = file.res;
+  $('#compareBefore').textContent = `原图 · ${file.size}`;
+  $('#compareAfter').textContent = `压缩后 · ${file.compSize}`;
+  // Reset zoom
+  zoomLevel = 1;
+  updateZoom();
+}
+
+$('#detailBackBtn').addEventListener('click', () => {
+  if ($('#resultScreen').classList.contains('active') || document.querySelector('.screen.active') === $('#resultScreen')) {
+    // Already visible from result
+  }
+  // Go back to result screen
+  $$('.screen').forEach(s => s.classList.remove('active'));
+  $('#resultScreen').classList.add('active');
+});
+
+// ===== Compare Slider =====
+(function() {
+  const wrap = $('#compareWrap');
+  const handle = $('#compareHandle');
+  const before = $('#compareBefore');
+  const after = $('#compareAfter');
+  let dragging = false;
+
+  function updatePosition(x) {
+    const rect = wrap.getBoundingClientRect();
+    let pct = ((x - rect.left) / rect.width) * 100;
+    pct = Math.max(5, Math.min(95, pct));
+    handle.style.left = pct + '%';
+    before.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    after.style.clipPath = `inset(0 0 0 ${pct}%)`;
+  }
+
+  handle.addEventListener('mousedown', (e) => { dragging = true; e.preventDefault(); });
+  handle.addEventListener('touchstart', (e) => { dragging = true; }, { passive: true });
+  document.addEventListener('mousemove', (e) => { if (dragging) updatePosition(e.clientX); });
+  document.addEventListener('touchmove', (e) => { if (dragging) updatePosition(e.touches[0].clientX); });
+  document.addEventListener('mouseup', () => { dragging = false; });
+  document.addEventListener('touchend', () => { dragging = false; });
+  wrap.addEventListener('click', (e) => { if (e.target === handle || handle.contains(e.target)) return; updatePosition(e.clientX); });
+})();
+
+// ===== Zoom (pinch-to-zoom & double-tap) =====
+let zoomLevel = 1;
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 5;
+
+function updateZoom() {
+  const container = $('#compareContainer');
+  if (!container) return;
+  container.style.transform = `scale(${zoomLevel})`;
+  const indicator = $('#zoomIndicator');
+  if (zoomLevel !== 1) {
+    indicator.style.display = 'block';
+    indicator.textContent = zoomLevel.toFixed(1) + 'x';
+  } else {
+    indicator.style.display = 'none';
+  }
+}
+
+(function() {
+  const wrap = $('#compareWrap');
+  let lastTouchDist = 0;
+  let lastTapTime = 0;
+
+  // Pinch to zoom
+  wrap.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      lastTouchDist = getTouchDist(e.touches);
+    }
+  }, { passive: true });
+
+  wrap.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const dist = getTouchDist(e.touches);
+      if (lastTouchDist > 0) {
+        const scale = dist / lastTouchDist;
+        zoomLevel = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomLevel * scale));
+        updateZoom();
+      }
+      lastTouchDist = dist;
+    }
+  }, { passive: false });
+
+  wrap.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) {
+      lastTouchDist = 0;
+    }
+  });
+
+  // Double tap to toggle 1x/2x
+  wrap.addEventListener('click', (e) => {
+    if (e.target === $('#compareHandle') || $('#compareHandle').contains(e.target)) return;
+    const now = Date.now();
+    if (now - lastTapTime < 300) {
+      zoomLevel = zoomLevel > 1 ? 1 : 2;
+      updateZoom();
+    }
+    lastTapTime = now;
+  });
+
+  // Mouse wheel zoom (for desktop testing)
+  wrap.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+    zoomLevel = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomLevel + delta));
+    updateZoom();
+  }, { passive: false });
+
+  function getTouchDist(touches) {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+})();
+
+// ===== Detail Save / Share buttons =====
+$('#detailSaveBtn').addEventListener('click', () => {
+  showToast('💾 已保存到相册');
+});
+$('#detailShareBtn').addEventListener('click', () => {
+  showToast('分享功能');
+});
+
+// ===== Mode Switch (Detail) =====
+$$('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+// ===== Toggle Switches =====
+$$('.toggle').forEach(toggle => {
+  toggle.addEventListener('click', () => {
+    toggle.classList.toggle('on');
+  });
+});
+
+// ===== Settings Radio Group =====
+$$('.settings-radio').forEach(radio => {
+  radio.addEventListener('click', () => {
+    // Find siblings in same group
+    const group = radio.closest('.settings-radio-group');
+    group.querySelectorAll('.settings-radio').forEach(r => r.classList.remove('active'));
+    radio.classList.add('active');
+  });
+});
+
+// ===== Clear / Back =====
+$('#clearBtn').addEventListener('click', clearFiles);
+$('#backToHomeBtn').addEventListener('click', () => {
+  showScreen('homeScreen');
+  $('#progressBar').style.width = '0%';
+  $('#progressPercent').textContent = '0%';
+  $('#qualityBarFill').style.width = '0%';
+});
+
+// ===== Upload zone click =====
+$('#uploadZone').addEventListener('click', (e) => {
+  if (e.target.closest('.btn')) return;
+  simulateFileSelection();
+});
+$('#selectImagesBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  simulateFileSelection();
+});
+$('#selectFolderBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  simulateFileSelection();
+});
+
+// ===== Save All / Share All =====
+$('#saveAllBtn').addEventListener('click', () => {
+  const btn = $('#saveAllBtn');
+  btn.textContent = '✓ 已保存';
+  btn.style.background = 'var(--success)';
+  showToast('💾 已保存所有图片');
+  setTimeout(() => {
+    btn.textContent = '💾 全部保存';
+    btn.style.background = '';
+  }, 2000);
+});
+$('#shareAllBtn').addEventListener('click', () => {
+  showToast('分享功能');
+});
+
+// ===== History Page =====
+function renderHistory() {
+  const list = $('#historyList');
+  const empty = $('#historyEmpty');
+
+  if (state.history.length === 0) {
+    list.style.display = 'none';
+    empty.classList.add('show');
+    return;
+  }
+
+  list.style.display = '';
+  empty.classList.remove('show');
+
+  // Group by dateGroup
+  const groups = {};
+  state.history.forEach(h => {
+    if (!groups[h.dateGroup]) groups[h.dateGroup] = [];
+    groups[h.dateGroup].push(h);
+  });
+
+  let html = '';
+  const groupOrder = ['今天', '昨天', '更早'];
+  groupOrder.forEach(gName => {
+    if (!groups[gName]) return;
+    html += `<div class="history-date-section"><div class="history-date-label">${gName}</div>`;
+    groups[gName].forEach(item => {
+      const isSelected = state.historySelectedIds.has(item.id);
+      const selectModeClass = state.historyMultiSelect ? 'select-mode' : '';
+      const selectedClass = isSelected ? 'selected' : '';
+      html += `
+        <div class="history-item ${selectModeClass} ${selectedClass}" data-id="${item.id}">
+          <div class="history-item-inner">
+            <div class="history-checkbox"><span class="history-checkbox-icon">✓</span></div>
+            <div class="history-thumb">
+              <div class="file-thumb-placeholder" style="background:${item.color}">${item.name[0]}</div>
+            </div>
+            <div class="history-info">
+              <div class="history-name">${item.name}</div>
+              <div class="history-detail">${item.origSize} → ${item.compSize}  ${item.ratio}</div>
+              <div class="history-meta">
+                <span class="history-meta-tag">${item.format}</span>
+                <span class="history-meta-score">${item.score}分</span>
+                <span class="history-meta-time">${item.time}</span>
+              </div>
+            </div>
+          </div>
+          <div class="history-item-delete">删除</div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  });
+  list.innerHTML = html;
+
+  // Attach event listeners
+  $$('.history-item').forEach(el => {
+    const id = parseInt(el.dataset.id);
+
+    // Click handler
+    el.addEventListener('click', (e) => {
+      if (state.historyMultiSelect) {
+        toggleHistorySelect(id);
+      } else {
+        // Go to detail screen
+        const item = state.history.find(h => h.id === id);
+        if (item) {
+          const fakeFile = {
+            name: item.name,
+            size: item.origSize,
+            compSize: item.compSize,
+            ratio: item.ratio,
+            ssim: item.score.toFixed(1),
+            res: '3840 × 2160',
+            color: item.color
+          };
+          showDetail(fakeFile);
+        }
+      }
+    });
+
+    // Long press handler
+    let longPressTimer = null;
+    let longPressTriggered = false;
+
+    el.addEventListener('touchstart', (e) => {
+      longPressTriggered = false;
+      longPressTimer = setTimeout(() => {
+        longPressTriggered = true;
+        if (!state.historyMultiSelect) {
+          enterMultiSelect();
+          toggleHistorySelect(id);
+        }
+      }, 500);
+    }, { passive: true });
+
+    el.addEventListener('touchend', () => {
+      clearTimeout(longPressTimer);
+    });
+
+    el.addEventListener('touchmove', () => {
+      clearTimeout(longPressTimer);
+    });
+
+    // Also support mousedown for desktop
+    el.addEventListener('mousedown', (e) => {
+      longPressTriggered = false;
+      longPressTimer = setTimeout(() => {
+        longPressTriggered = true;
+        if (!state.historyMultiSelect) {
+          enterMultiSelect();
+          toggleHistorySelect(id);
+        }
+      }, 500);
+    });
+    el.addEventListener('mouseup', () => {
+      clearTimeout(longPressTimer);
+    });
+    el.addEventListener('mouseleave', () => {
+      clearTimeout(longPressTimer);
+    });
+
+    // Swipe left to reveal delete
+    let swipeStartX = 0;
+    let swiping = false;
+
+    el.addEventListener('touchstart', (e) => {
+      if (state.historyMultiSelect) return;
+      swipeStartX = e.touches[0].clientX;
+      swiping = true;
+    }, { passive: true });
+
+    el.addEventListener('touchmove', (e) => {
+      if (!swiping || state.historyMultiSelect) return;
+      const dx = e.touches[0].clientX - swipeStartX;
+      if (dx < -30) {
+        el.classList.add('swiped');
+      } else if (dx > 30) {
+        el.classList.remove('swiped');
+      }
+    }, { passive: true });
+
+    el.addEventListener('touchend', () => { swiping = false; });
+
+    // Delete button in swipe
+    const deleteBtn = el.querySelector('.history-item-delete');
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.history = state.history.filter(h => h.id !== id);
+        renderHistory();
+        showToast('已删除');
+      });
+    }
+  });
+}
+
+function enterMultiSelect() {
+  state.historyMultiSelect = true;
+  state.historySelectedIds.clear();
+  updateHistoryMultiSelectUI();
+}
+
+function exitMultiSelect() {
+  state.historyMultiSelect = false;
+  state.historySelectedIds.clear();
+  updateHistoryMultiSelectUI();
+  renderHistory();
+}
+
+function toggleHistorySelect(id) {
+  if (state.historySelectedIds.has(id)) {
+    state.historySelectedIds.delete(id);
+  } else {
+    state.historySelectedIds.add(id);
+  }
+  if (state.historySelectedIds.size === 0 && state.historyMultiSelect) {
+    // Keep multi-select mode even with 0 selections, user can tap cancel
+  }
+  updateHistoryMultiSelectUI();
+  renderHistory();
+}
+
+function updateHistoryMultiSelectUI() {
+  const browseHeader = $('#historyBrowseHeader');
+  const actionBar = $('#historyActionBar');
+
+  if (state.historyMultiSelect) {
+    browseHeader.style.display = 'none';
+    actionBar.classList.add('show');
+    $('#historySelectCount').textContent = `已选择 ${state.historySelectedIds.size} 项`;
+  } else {
+    browseHeader.style.display = '';
+    actionBar.classList.remove('show');
+  }
+}
+
+$('#historyCancelSelectBtn').addEventListener('click', exitMultiSelect);
+
+$('#historyDeleteBtn').addEventListener('click', () => {
+  if (state.historySelectedIds.size === 0) {
+    showToast('请先选择要删除的记录');
+    return;
+  }
+  showConfirmDialog(
+    '确认删除',
+    `确定要删除选中的 ${state.historySelectedIds.size} 条记录吗？此操作不可撤销。`,
+    () => {
+      state.history = state.history.filter(h => !state.historySelectedIds.has(h.id));
+      exitMultiSelect();
+      showToast('已删除');
+    }
+  );
+});
+
+$('#historySaveBtn').addEventListener('click', () => {
+  if (state.historySelectedIds.size === 0) {
+    showToast('请先选择要保存的记录');
+    return;
+  }
+  const count = state.historySelectedIds.size;
+  exitMultiSelect();
+  showToast(`已保存 ${count} 张图片`);
+});
+
+$('#historyClearAllBtn').addEventListener('click', () => {
+  if (state.history.length === 0) {
+    showToast('没有可清除的记录');
+    return;
+  }
+  showConfirmDialog(
+    '清空全部记录',
+    '确定要清空所有历史记录吗？此操作不可撤销。',
+    () => {
+      state.history = [];
+      renderHistory();
+      showToast('已清空全部记录');
+    }
+  );
+});
+
+// ===== Confirm Dialog =====
+let dialogCallback = null;
+
+function showConfirmDialog(title, message, onConfirm) {
+  $('#dialogTitle').textContent = title;
+  $('#dialogMessage').textContent = message;
+  dialogCallback = onConfirm;
+  $('#confirmDialog').classList.add('show');
+}
+
+function hideConfirmDialog() {
+  $('#confirmDialog').classList.remove('show');
+  dialogCallback = null;
+}
+
+$('#dialogCancelBtn').addEventListener('click', hideConfirmDialog);
+$('#dialogConfirmBtn').addEventListener('click', () => {
+  if (dialogCallback) dialogCallback();
+  hideConfirmDialog();
+});
+$('#confirmDialog').addEventListener('click', (e) => {
+  if (e.target === $('#confirmDialog')) hideConfirmDialog();
+});
+
+// ===== Initialize =====
+renderHistory();
+</script>
+
+</body>
+</html>
