@@ -149,6 +149,23 @@ class HistoryViewModel @Inject constructor(
     suspend fun getRecordById(id: Long): CompressionRecord? = dao.getRecordById(id)
 
     /**
+     * 获取文件 Uri 用于分享（通过 outputPath）
+     */
+    fun getFileUri(outputPath: String): Uri? {
+        val file = java.io.File(outputPath)
+        return if (file.exists()) Uri.fromFile(file) else null
+    }
+
+    /**
+     * 获取选中记录的文件 Uri 列表（用于批量分享）
+     */
+    fun getSelectedFileUris(records: List<CompressionRecord>): List<Uri> {
+        val ids = _selectedIds.value
+        return records.filter { it.id in ids }
+            .mapNotNull { getFileUri(it.outputPath) }
+    }
+
+    /**
      * 从 CompressionResult 写入历史记录
      */
     suspend fun saveResult(result: CompressionResult, outputPath: String, processingTime: Long = 0L) {

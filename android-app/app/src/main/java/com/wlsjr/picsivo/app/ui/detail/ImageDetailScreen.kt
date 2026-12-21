@@ -60,13 +60,30 @@ fun ImageDetailScreen(
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(recordId) {
-        val id = recordId.toLongOrNull()
-        DetailDebug.log("route=$id") { "history=${id != null && id > 0}" }
-        if (id != null && id > 0) {
-            viewModel.loadFromRecordId(id)
-        } else {
-            val index = recordId.toIntOrNull() ?: 0
-            viewModel.loadFromResultIndex(index)
+        DetailDebug.log("route=$recordId") { "parsing" }
+        when {
+            recordId.startsWith("h") -> {
+                // 历史记录 ID
+                val id = recordId.substring(1).toLongOrNull()
+                if (id != null) {
+                    viewModel.loadFromRecordId(id)
+                }
+            }
+            recordId.startsWith("r") -> {
+                // 结果页索引
+                val index = recordId.substring(1).toIntOrNull() ?: 0
+                viewModel.loadFromResultIndex(index)
+            }
+            else -> {
+                // 兼容旧格式（纯数字）
+                val id = recordId.toLongOrNull()
+                if (id != null && id > 0) {
+                    viewModel.loadFromRecordId(id)
+                } else {
+                    val index = recordId.toIntOrNull() ?: 0
+                    viewModel.loadFromResultIndex(index)
+                }
+            }
         }
     }
 
@@ -234,7 +251,8 @@ fun ImageDetailScreen(
                     qualityScore = recordInfo!!.qualityScore,
                     processingTime = recordInfo!!.processingTime,
                     inputPath = recordInfo!!.inputPath,
-                    outputPath = recordInfo!!.outputPath
+                    outputPath = recordInfo!!.outputPath,
+                    timestamp = recordInfo!!.timestamp
                 )
             } else {
                 DetailDataCard(
