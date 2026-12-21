@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wlsjr.picsivo.app.compress.CompressionResult
 import com.wlsjr.picsivo.app.ui.theme.*
+import java.text.SimpleDateFormat
+import java.util.*
 
 /**
  * 元数据卡片 — 使用实际压缩结果数据
@@ -68,6 +70,7 @@ fun DetailDataCard(
     processingTime: Long,
     inputPath: String = "",
     outputPath: String = "",
+    timestamp: Long = 0,
     modifier: Modifier = Modifier
 ) {
     val ratio = if (originalSize > 0) (compressedSize - originalSize).toFloat() / originalSize else 0f
@@ -94,6 +97,7 @@ fun DetailDataCard(
             DetailRow("输出格式", format.ifEmpty { "未知" })
             DetailRow("画质评分", "$qualityScore/100")
             DetailRow("处理时间", if (processingTime > 0) "${processingTime}ms" else "未知")
+            DetailRow("生成时间", formatTimestamp(timestamp))
 
             // 路径信息
             PathRow("原图路径", inputPath)
@@ -157,4 +161,10 @@ private fun formatBytesLong(bytes: Long): String {
         bytes < 1024 * 1024 -> "${bytes / 1024}KB"
         else -> String.format("%.1fMB", bytes / (1024.0 * 1024.0))
     }
+}
+
+private fun formatTimestamp(timestamp: Long): String {
+    if (timestamp <= 0) return "未知"
+    val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    return sdf.format(Date(timestamp))
 }

@@ -35,6 +35,8 @@ sealed class Screen(val route: String) {
     object Results : Screen("results")
     object ImageDetail : Screen("image_detail/{recordId}") {
         fun createRoute(recordId: String) = "image_detail/$recordId"
+        fun createResultRoute(index: Int) = "image_detail/r$index"
+        fun createHistoryRoute(recordId: Long) = "image_detail/h$recordId"
     }
 }
 
@@ -82,7 +84,7 @@ class MainActivity : ComponentActivity() {
                             composable(Screen.History.route) {
                                 HistoryScreen(
                                     onRecordClick = { recordId ->
-                                        navController.navigate(Screen.ImageDetail.createRoute(recordId.toString()))
+                                        navController.navigate(Screen.ImageDetail.createHistoryRoute(recordId))
                                     }
                                 )
                             }
@@ -103,7 +105,7 @@ class MainActivity : ComponentActivity() {
                             composable(Screen.Results.route) {
                                 ResultsScreen(
                                     onImageClick = { index ->
-                                        navController.navigate(Screen.ImageDetail.createRoute(index.toString()))
+                                        navController.navigate(Screen.ImageDetail.createResultRoute(index))
                                     },
                                     onBackToHome = {
                                         navController.navigate(Screen.Home.route) {
@@ -114,7 +116,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             composable(Screen.ImageDetail.route) { backStackEntry ->
-                                val recordId = backStackEntry.arguments?.getString("recordId") ?: "0"
+                                val recordId = backStackEntry.arguments?.getString("recordId") ?: "r0"
                                 ImageDetailScreen(
                                     recordId = recordId,
                                     onBackClick = { navController.popBackStack() }

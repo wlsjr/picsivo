@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wlsjr.picsivo.app.data.local.CompressionRecord
 import com.wlsjr.picsivo.app.ui.theme.*
+import java.text.SimpleDateFormat
+import java.util.*
 
 @Composable
 fun HistoryRecordItem(
@@ -29,6 +32,7 @@ fun HistoryRecordItem(
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
     onDelete: () -> Unit = {},
+    onShare: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -87,7 +91,7 @@ fun HistoryRecordItem(
 
             Spacer(modifier = Modifier.width(6.dp))
 
-            // 文件名 + 大小
+            // 文件名 + 大小 + 时间
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     record.inputFileName.ifEmpty { "图片" },
@@ -100,6 +104,11 @@ fun HistoryRecordItem(
                     "${formatBytes(record.originalSize)} → ${formatBytes(record.compressedSize)}",
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
+                    color = TextTertiary
+                )
+                Text(
+                    formatTimestamp(record.timestamp),
+                    fontSize = 10.sp,
                     color = TextTertiary
                 )
             }
@@ -115,9 +124,22 @@ fun HistoryRecordItem(
                 color = if (record.isSmaller) Success else TextSecondary
             )
 
-            // 左滑删除按钮（仅在非多选模式显示）
+            // 操作按钮（仅在非多选模式显示）
             if (!isMultiSelect) {
                 Spacer(modifier = Modifier.width(4.dp))
+                // 分享按钮
+                IconButton(
+                    onClick = onShare,
+                    modifier = Modifier.size(28.dp)
+                ) {
+                    Icon(
+                        Icons.Default.Share,
+                        contentDescription = "分享",
+                        tint = Primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+                // 删除按钮
                 IconButton(
                     onClick = onDelete,
                     modifier = Modifier.size(28.dp)
@@ -133,4 +155,10 @@ private fun formatBytes(bytes: Long): String = when {
     bytes < 1024 -> "${bytes}B"
     bytes < 1024 * 1024 -> "${bytes / 1024}KB"
     else -> String.format("%.1fMB", bytes / (1024.0 * 1024.0))
+}
+
+private fun formatTimestamp(timestamp: Long): String {
+    if (timestamp <= 0) return "未知"
+    val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    return sdf.format(Date(timestamp))
 }

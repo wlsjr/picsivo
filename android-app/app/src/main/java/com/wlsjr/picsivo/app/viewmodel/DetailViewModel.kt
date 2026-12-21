@@ -51,7 +51,8 @@ class DetailViewModel @Inject constructor(
         val qualityScore: Int,
         val processingTime: Long,
         val outputPath: String,
-        val inputPath: String
+        val inputPath: String,
+        val timestamp: Long = 0
     )
 
     fun loadFromResultIndex(index: Int) {
@@ -79,7 +80,8 @@ class DetailViewModel @Inject constructor(
                     qualityScore = record.qualityScore,
                     processingTime = record.processingTime,
                     outputPath = record.outputPath,
-                    inputPath = record.inputPath
+                    inputPath = record.inputPath,
+                    timestamp = record.timestamp
                 )
 
                 val outputFile = File(record.outputPath)
