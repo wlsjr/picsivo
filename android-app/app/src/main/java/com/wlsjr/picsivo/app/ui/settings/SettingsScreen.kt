@@ -135,7 +135,7 @@ fun SettingsScreen(
                 SettingsInfoItem("版本", "1.0.0")
                 SettingsInfoItem("引擎", "来源于开源引擎 MIT/BSD/Apache")
                 SettingsInfoItem("隐私", "所有图片在本地处理，不上传任何数据")
-                SettingsInfoItem("联系我们", "850268145@qq.com")
+                SettingsInfoItem("联系我们", "GitHub Issues")
             }
 
             Spacer(modifier = Modifier.height(16.dp))

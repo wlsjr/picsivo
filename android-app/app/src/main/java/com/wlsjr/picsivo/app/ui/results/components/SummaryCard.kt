@@ -29,7 +29,7 @@ fun SummaryCard(
     val totalInput = results.sumOf { it.inputSize }
     val totalOutput = results.sumOf { it.outputSize }
     val savingsPercent = if (totalInput > 0) ((1f - totalOutput.toFloat() / totalInput.toFloat()) * 100).toInt() else 0
-    val qualityScore = 92 // TODO: calculate from actual SSIM scores
+    val qualityScore: Int? = null // TODO: calculate from actual SSIM scores
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -108,7 +108,7 @@ fun SummaryCard(
             Spacer(modifier = Modifier.height(12.dp))
 
             // 画质评分条
-            QualityBar(score = qualityScore)
+            qualityScore?.let { QualityBar(score = it) }
         }
     }
 }

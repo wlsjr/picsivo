@@ -149,7 +149,7 @@ class HomeViewModel @Inject constructor(
                         originalSize = result.inputSize.toLong(),
                         compressedSize = result.outputSize.toLong(),
                         format = result.outputFormat.name,
-                        qualityScore = 92,
+                        qualityScore = 0, // TODO: 接入实际 SSIMULACRA2 评分
                         processingTime = elapsed / savedResults.size,
                         taskType = "COMPRESS"
                     )

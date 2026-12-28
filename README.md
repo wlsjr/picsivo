@@ -227,9 +227,9 @@ APK 输出路径：`android-app/app/build/outputs/apk/debug/app-debug.apk`
 
 ---
 
-## 📬 联系我们
+## 📬 反馈与建议
 
-如有疑问或建议，欢迎发送邮件至：[850268145@qq.com](mailto:850268145@qq.com)
+如有问题或建议，欢迎通过 [GitHub Issues](https://github.com/wlsjr/picsivo/issues) 提交。
 
 ---
 

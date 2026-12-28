@@ -23,11 +23,11 @@ data class License(
 )
 
 private val openSourceLicenses = listOf(
-    License("slimdeer", "MIT License", "https://github.com/nickel-org/slimdeer"),
+    License("slimdeer", "MIT License", "https://github.com/heydeer/slimdeer"),
     License("mozjpeg", "IJG License + BSD-3-Clause", "https://github.com/mozilla/mozjpeg"),
     License("libaom", "BSD 2-Clause License", "https://aomedia.org/"),
     License("libwebp", "BSD 3-Clause License", "https://developers.google.com/speed/webp"),
-    License("fast-ssim2", "MIT License", "https://github.com/nickel-org/fast-ssim2"),
+    License("fast-ssim2", "MIT License", "https://github.com/cloudinary/ssimulacra2"),
     License("Jetpack Compose", "Apache License 2.0", "https://developer.android.com/jetpack/compose"),
     License("Coil", "Apache License 2.0", "https://coil-kt.github.io/coil/"),
     License("Hilt / Dagger", "Apache License 2.0", "https://dagger.dev/hilt/"),

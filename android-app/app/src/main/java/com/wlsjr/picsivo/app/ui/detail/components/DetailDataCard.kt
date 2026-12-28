@@ -47,7 +47,7 @@ fun DetailDataCard(
                 isGreen = (result?.isSmaller == true)
             )
             DetailRow("输出格式", result?.outputFormat?.name ?: "未知")
-            DetailRow("画质评分", "92/100") // TODO: 从实际 SSIM 计算
+            DetailRow("画质评分", "—")
             DetailRow("处理时间", processingTime)
 
             // 路径信息
@@ -95,7 +95,7 @@ fun DetailDataCard(
                 isGreen = isSmaller
             )
             DetailRow("输出格式", format.ifEmpty { "未知" })
-            DetailRow("画质评分", "$qualityScore/100")
+            DetailRow("画质评分", if (qualityScore > 0) "$qualityScore/100" else "—")
             DetailRow("处理时间", if (processingTime > 0) "${processingTime}ms" else "未知")
             DetailRow("生成时间", formatTimestamp(timestamp))
 
